@@ -46,4 +46,4 @@ Configuration currently happens in the source.
 
 The `fade` option of `xfade` is used. Sorry, no fancy transitions _à la_ 80s music videos are available here.
 
-Works on Linux, probably on MacOS. The code depends on FFmpeg's stability (argument handling, filters…), meaning it can break depending on your version. A lot of examples found either on Reddit or FFmpeg's own documentation don't work with mine.
+Works on Linux, probably on MacOS. The code depends on FFmpeg's stability (argument handling, filters…), meaning it can break depending on your version. A lot of examples found either on Reddit or FFmpeg's own documentation don't work with mine (8.0.1).
