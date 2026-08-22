@@ -22,11 +22,11 @@ The timeline is a text file with alternating lines of fade durations (`0`&nbsp;=
     Final Video.mp4
     5
 
-Video segments should share the same geometry and frame rate. An audio stream should be present, although the code can handle isolated video-only segments (not the first one).
-
 ## How it works
 
 `ffondue` splits each file in three parts: fade-in, plain, fade-out, processes the fades, then merges the previous fade-outs with the current fade-ins. These segments are then cobbled together. Audio is processed separately due to shenanigans when using different FFmpeg filters simultaneously.
+
+Video segments should share the same geometry and frame rate. An audio stream should be present, although the code can handle isolated video-only segments (not the first one).
 
 ## Variables
 
