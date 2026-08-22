@@ -10,6 +10,8 @@
 
 The timeline is a text file with alternating lines of fade durations (`0`&nbsp;=&nbsp;cut) and filenames. The first number is for the initial fade-in, the last one for the last fade to black. 
 
+Video segments should share the same geometry and frame rate. An audio stream should be present, although the code can handle isolated video-only segments (not the first one).
+
 ### Example
 
     5
@@ -25,8 +27,6 @@ The timeline is a text file with alternating lines of fade durations (`0`&nbsp;=
 ## How it works
 
 `ffondue` splits each file in three parts: fade-in, plain, fade-out, processes the fades, then merges the previous fade-outs with the current fade-ins. These segments are then cobbled together. Audio is processed separately due to shenanigans when using different FFmpeg filters simultaneously.
-
-Video segments should share the same geometry and frame rate. An audio stream should be present, although the code can handle isolated video-only segments (not the first one).
 
 ## Variables
 
