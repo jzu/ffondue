@@ -8,7 +8,7 @@
 
 ## Timeline
 
-The timeline is a text file with alternating lines of fade durations (`0`&nbsp;=&nbsp;cut) and filenames. The first number is for the initial fade-in, the last one for the last fade to black. 
+The timeline is a text file with alternating lines of fade durations in seconds (`0`&nbsp;=&nbsp;cut) and filenames. The first number is for the initial fade-in, the last one for the last fade to black. 
 
 ### Example
 
