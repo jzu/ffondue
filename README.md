@@ -1,6 +1,6 @@
 # ffondue – crossfade with FFmpeg
 
-`ffondue` (FFmpeg _fondu-enchaîné_) uses a timeline to collate video segments with crossfades for linear video editing.
+`ffondue` (FFmpeg _fondu-enchaîné_) is a linear video editing tool, using a timeline to collate video segments with crossfades.
 
 ## Usage
 
