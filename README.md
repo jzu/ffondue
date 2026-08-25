@@ -24,7 +24,7 @@ The timeline is a text file with alternating lines of fade durations in seconds 
 
 ## How it works
 
-`ffondue` splits each file in three parts: fade-in, plain, fade-out, processes the fades, then merges the previous fade-outs with the current fade-ins. These segments are then assembled together, in a video file named after the timeline: `timeline.txt` will give `timeline.mp4`. Audio is processed separately due to shenanigans when using different FFmpeg filters simultaneously.
+`ffondue` splits each file in three parts: fade-in, plain, and fade-out, processes the fades, then merges the previous fade-outs with the current fade-ins. These segments are then assembled together, in a video file named after the timeline: `timeline.txt` will give `timeline.mp4`. Audio is processed separately due to shenanigans when using different FFmpeg filters simultaneously.
 
 ### Video file specs
 
