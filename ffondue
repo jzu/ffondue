@@ -151,8 +151,8 @@ FILE_FADEOUT="fadeout_$FILE"
 # Initial fade-in creation
 
 set $X
-ffmpeg -y -f lavfi -i color=size=$GEOMETRY:rate=$FRAMERATE:color=black -t $PREVFADE \
-          -f lavfi -i sine=frequency=0:sample_rate=$WAVRATE:duration=$PREVFADE \
+ffmpeg -y -f lavfi -i color=size=$GEOMETRY:rate=$FRAMERATE:color=black \
+          -f lavfi -i sine=frequency=0:sample_rate=$WAVRATE -t $PREVFADE \
        "$FILE" &>$FLOG
 set +x
 
