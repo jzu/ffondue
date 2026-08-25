@@ -151,7 +151,9 @@ FILE_FADEOUT="fadeout_$FILE"
 # Initial fade-in creation
 
 set $X
-ffmpeg -y -f lavfi -i color=size=$GEOMETRY:rate=$FRAMERATE:color=black -t $PREVFADE "$FILE" &>$FLOG
+ffmpeg -y -f lavfi -i color=size=$GEOMETRY:rate=$FRAMERATE:color=black -t $PREVFADE \
+          -f lavfi -i sine=frequency=0:sample_rate=$WAVRATE:duration=$PREVFADE \
+       "$FILE" &>$FLOG
 set +x
 
 # Split each video file into fade-in, plain, fade-out segments
