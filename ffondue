@@ -152,7 +152,8 @@ FILE_FADEOUT="fadeout_$FILE"
 
 set $X
 ffmpeg -y -f lavfi -i color=size=$GEOMETRY:rate=$FRAMERATE:color=black \
-          -f lavfi -i sine=frequency=0:sample_rate=$WAVRATE -t $PREVFADE \
+          -f lavfi -i sine=frequency=0:sample_rate=$WAVRATE \
+       -t $PREVFADE \
        "$FILE" &>$FLOG
 set +x
 
@@ -279,7 +280,10 @@ FLEN=`ffprobe "$OUT" 2>&1 \
       | bc`
 
 set $X
-ffmpeg -y -f lavfi -i color=size=$GEOMETRY:rate=$FRAMERATE:color=black -t $FLEN blank.mp4 &>$FLOG || \
+ffmpeg -y -f lavfi -i color=size=$GEOMETRY:rate=$FRAMERATE:color=black \
+          -f lavfi -i sine=frequency=0:sample_rate=$WAVRATE \
+       -t $FLEN \
+       blank.mp4 &>>$FLOG || \
   error ffmpeg blank.mp4
 ffmpeg -y -i "$OUT" -i blank.mp4 $OPTIONS $XFADE=$FLEN fadeout_end.mp4 &>>$FLOG || \
   error ffmpeg fadeout_end.mp4
