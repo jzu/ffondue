@@ -22,10 +22,10 @@
 #
 
 # User parameters
-DEBUG=0                                            # 1 -> extremely verbos
-FLOG=/tmp/ffondue.log                              # /dev/null for no logs
-OPTIONS="-c:v libx264 -preset veryslow -crf 18"    # Best video quality
-WAVRATE=44100                                      # Audio quality
+DEBUG=0                                                # 1 -> extremely verbose
+FLOG=/tmp/ffondue.log                                  # /dev/null for no logs
+OPTIONS="-c:v libx264 -preset veryslow -crf 30 -f mp4" # Best video quality
+WAVRATE=44100                                          # Audio quality
 
 TIMELINE=$1
 MONTAGE=${TIMELINE/.*/}.mp4
@@ -232,39 +232,53 @@ do
               -e 's/+\(..\):/+\1*60+/' \
         | bc`
 
-  set $X
-  ffmpeg -y -i "$OUT" -i "$IN" $OPTIONS $XFADE=$FLEN "$CROSS" &>>$FLOG || \
-    error ffmpeg $CROSS
-  ffmpeg -y -i "$OUT" -vn -ac 2 -ar $WAVRATE -ab 320k -t $FLEN -f wav preout.wav &>>$FLOG || \
-    sox -n -c 2 -r $WAVRATE preout.wav synth $FLEN sine 0 || \
-      error sox preout.wav
-  sox preout.wav -c 2 -b 16 fadeout.wav rate -h $WAVRATE fade p 0 0 $FLEN dither &>>$FLOG || \
-    error sox fadeout.wav
-  [[ ${FLEN/./} -ne 0 ]] && \
-    echo "cross_$L" \
-    | sed -e "s/^/file '/" \
-          -e "s/$/'/" \
-  >> concat.txt
+  CUT=`ffprobe "$IN" 2>&1 \
+       | grep Duration \
+       | sed -e 's/.*Duration: //' \
+             -e 's/,.*//'`
+  if [ ! $CUT = "N/A" ]
+  then
+    set $X
+    ffmpeg -y -i "$OUT" -i "$IN" $OPTIONS $XFADE=$FLEN "$CROSS" &>>$FLOG || \
+      error ffmpeg $CROSS
+    ffmpeg -y -i "$OUT" -vn -ac 2 -ar $WAVRATE -ab 320k -t $FLEN -f wav preout.wav &>>$FLOG || \
+      sox -n -c 2 -r $WAVRATE preout.wav synth $FLEN sine 0 || \
+        error sox preout.wav
+    sox preout.wav -c 2 -b 16 fadeout.wav rate -h $WAVRATE fade p 0 0 $FLEN dither &>>$FLOG || \
+      error sox fadeout.wav
+    set +x
+    [[ ${FLEN/./} -ne 0 ]] && \
+      echo "cross_$L" \
+      | sed -e "s/^/file '/" \
+            -e "s/$/'/" \
+    >> concat.txt
+  fi
 
+  set $X
   ffmpeg -y -i "$PLAIN" -vn -ac 2 -ar $WAVRATE -ab 320k -t $PLEN -f wav "$PLAIN".wav &>>$FLOG || \
     sox -n -c 2 -r $WAVRATE "$PLAIN".wav synth $FLEN sine 0 || \
       error sox "$PLAIN".wav
+  set +x
   echo "plain_$L" \
   | sed -e "s/^/file '/" \
         -e "s/$/'/" \
   >> concat.txt
 
-  ffmpeg -y -i "$IN" -vn -ac 2 -ar $WAVRATE -ab 320k -t $FLEN -f wav prein.wav &>>$FLOG || \
-    sox -n -c 2 -r $WAVRATE prein.wav synth $FLEN sine 0 || \
-      error sox prein.wav
-  sox prein.wav -c 2 -b 16 fadein.wav rate -h $WAVRATE fade h $FLEN &>>$FLOG || \
-    error sox fadein.wav
-  sox -m -v 1.0 fadeout.wav -v1 fadein.wav "$CROSS".wav &>>$FLOG || \
-    error sox fadeout.wav
-  [[ ${FLEN/./} -ne 0 ]] && \
-    echo -n ${CROSS// /\\ }.wav" " >> soxcat.sh
+  if [ ! $CUT = "N/A" ]
+  then
+    set $X
+    ffmpeg -y -i "$IN" -vn -ac 2 -ar $WAVRATE -ab 320k -t $FLEN -f wav prein.wav &>>$FLOG || \
+      sox -n -c 2 -r $WAVRATE prein.wav synth $FLEN sine 0 || \
+        error sox prein.wav
+    sox prein.wav -c 2 -b 16 fadein.wav rate -h $WAVRATE fade h $FLEN &>>$FLOG || \
+      error sox fadein.wav
+    sox -m -v 1.0 fadeout.wav -v1 fadein.wav "$CROSS".wav &>>$FLOG || \
+      error sox fadeout.wav
+    set +x
+    [[ ${FLEN/./} -ne 0 ]] && \
+      echo -n ${CROSS// /\\ }.wav" " >> soxcat.sh
+  fi
   echo -n ${PLAIN// /\\ }.wav" " >> soxcat.sh
-  set +x
 
   OUT="fadeout_$L"    
 done
@@ -279,29 +293,41 @@ FLEN=`ffprobe "$OUT" 2>&1 \
             -e 's/+\(..\):/+\1*60+/' \
       | bc`
 
+CUT=`ffprobe "$OUT" 2>&1 \
+     | grep Duration \
+     | sed -e 's/.*Duration: //' \
+           -e 's/,.*//'`
+if [ ! $CUT = "N/A" ]
+then
+  set $X
+  ffmpeg -y -f lavfi -i color=size=$GEOMETRY:rate=$FRAMERATE:color=black \
+            -f lavfi -i sine=frequency=0:sample_rate=$WAVRATE \
+         -t $FLEN \
+         blank.mp4 &>>$FLOG || \
+    error ffmpeg blank.mp4
+  ffmpeg -y -i "$OUT" -i blank.mp4 $OPTIONS $XFADE=$FLEN fadeout_end.mp4 &>>$FLOG || \
+    error ffmpeg fadeout_end.mp4
+  set +x
+  [[ ${FLEN/./} -ne 0 ]] && \
+    echo "fadeout_end.mp4" \
+    | sed -e "s/^/file '/" \
+          -e "s/$/'/" \
+    >> concat.txt
+
+  set $X
+  ffmpeg -y -i fadeout_end.mp4 -vn -ac 2 -ar $WAVRATE -ab 320k -t $FLEN -f wav preout.wav &>>$FLOG || \
+    sox -n -c 2 -r $WAVRATE preout.wav synth $FLEN sine 0 || \
+      error sox preout.wav
+  sox preout.wav -c 2 -b 16 fadeout_end.mp4.wav rate -h $WAVRATE fade p 0 0 $FLEN dither &>>$FLOG || \
+    error sox fadeout_end.mp4.wav
+  set +x
+
+  [[ ${FLEN/./} -ne 0 ]] && \
+    echo -n " fadeout_end.mp4.wav" >> soxcat.sh
+fi
+echo " audio.wav" >> soxcat.sh
+
 set $X
-ffmpeg -y -f lavfi -i color=size=$GEOMETRY:rate=$FRAMERATE:color=black \
-          -f lavfi -i sine=frequency=0:sample_rate=$WAVRATE \
-       -t $FLEN \
-       blank.mp4 &>>$FLOG || \
-  error ffmpeg blank.mp4
-ffmpeg -y -i "$OUT" -i blank.mp4 $OPTIONS $XFADE=$FLEN fadeout_end.mp4 &>>$FLOG || \
-  error ffmpeg fadeout_end.mp4
-[[ ${FLEN/./} -ne 0 ]] && \
-  echo "fadeout_end.mp4" \
-  | sed -e "s/^/file '/" \
-        -e "s/$/'/" \
-  >> concat.txt
-
-ffmpeg -y -i fadeout_end.mp4 -vn -ac 2 -ar $WAVRATE -ab 320k -t $FLEN -f wav preout.wav &>>$FLOG || \
-  sox -n -c 2 -r $WAVRATE preout.wav synth $FLEN sine 0 || \
-    error sox preout.wav
-sox preout.wav -c 2 -b 16 fadeout_end.mp4.wav rate -h $WAVRATE fade p 0 0 $FLEN dither &>>$FLOG || \
-  error sox fadeout_end.mp4.wav
-
-[[ ${FLEN/./} -ne 0 ]] && \
-  echo " fadeout_end.mp4.wav audio.wav" >> soxcat.sh
-
 bash soxcat.sh &>>$FLOG || \
   error sox audio.wav
 lame -V 0 --vbr-new -S -q 0 -m s audio.wav audio.mp3 &>>$FLOG || \
