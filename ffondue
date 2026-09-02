@@ -24,7 +24,7 @@
 # User parameters
 DEBUG=0                                                # 1 -> extremely verbose
 FLOG=/tmp/ffondue.log                                  # /dev/null for no logs
-OPTIONS="-c:v libx264 -preset veryslow -crf 30 -f mp4" # Best video quality
+OPTIONS="-c:v libx264 -preset veryslow -crf 18 -f mp4" # Best video quality
 WAVRATE=44100                                          # Audio quality
 
 TIMELINE=$1
