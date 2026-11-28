@@ -24,12 +24,11 @@
 # User parameters
 DEBUG=0                                                # 1 -> extremely verbose
 FLOG=/tmp/ffondue.log                                  # /dev/null for no logs
-OPTIONS="-c:v libx264 -preset veryslow -crf 18 -f mp4" # Best video quality
+OPTIONS="-c:v libx264 -preset veryslow -crf 16 -f mp4" # Best video quality
 WAVRATE=44100                                          # Audio quality
 
-TIMELINE=$1
-MONTAGE=${TIMELINE/.*/}.mp4
 XFADE="-filter_complex xfade=transition=fade:offset=0:duration"
+TIMELINE=$1
 
 trap "rm -f plain_* cross_* prein.wav preout.wav fadein* fadeout* blank.mp4 audio.* video.mp4 concat.txt soxcat.sh" 0 SIGHUP SIGINT SIGTERM
 
@@ -46,7 +45,7 @@ X=+x
 
 if [ $# -eq 0 ] 
 then
-  echo Usage: `basename $0` timeline_file 1>&2
+  echo Usage: `basename $0` "timeline_file [resulting_mp4]" 1>&2
   exit 1
 fi
 
@@ -73,6 +72,20 @@ then
   echo lame not installed
   exit 1
 fi 
+
+# Resulting video name
+
+if [ $# = 2 ]
+then
+  MONTAGE=$2
+else
+  if echo $TIMELINE | grep -q '\.'
+  then
+    MONTAGE=${TIMELINE/.*/}.mp4
+  else
+    MONTAGE=$TIMELINE.mp4
+  fi
+fi
 
 # Check timeline structure, file existence and consistency
 #
@@ -334,6 +347,6 @@ lame -V 0 --vbr-new -S -q 0 -m s audio.wav audio.mp3 &>>$FLOG || \
   error lame audio.mp3
 ffmpeg -y -f concat -safe 0 -i concat.txt $OPTIONS video.mp4 &>>$FLOG || \
   error ffmpeg video.mp4
-ffmpeg -y -i video.mp4 -i audio.mp3 -c:v copy -c:a copy -map 0:v:0 -map 1:a:0 "$MONTAGE" &>>$FLOG || \
+ffmpeg -y -i video.mp4 -i audio.mp3 -c:v copy -c:a copy -map 0:v:0 -map 1:a:0 -f mp4 "$MONTAGE" &>>$FLOG || \
   error ffmpeg $MONTAGE
 set +x
